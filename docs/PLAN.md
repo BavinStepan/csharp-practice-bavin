@@ -59,11 +59,11 @@
 - [x] Rulesets `protect-main` и `keep-branches` активны, bypass list пустой
 - [x] Пробный push в `main` отклонён с `GH013` (КТ2)
 - [x] Ссылка на репозиторий оставлена в треде брони
+- [x] Открыт PR `docs/plan` с заполненным планом, ревьюер `sa-teach`
 
 ### День 2 — 15.12
 
-- [ ] PR `docs/plan` с заполненным планом, `Co-authored-by`, ревьюер `sa-teach`
-- [ ] Учтены замечания, получен Approve, влит merge commit (КТ3)
+- [ ] PR `docs/plan` в работе: замечания ревью учтены, получен Approve, влит merge commit (КТ3)
 - [ ] User Stories: 7 Must с критериями приёмки
 
 ### День 3 — 16.12
