@@ -1,179 +1,190 @@
-# Архитектура: <Название проекта>
+# Архитектура: Симулятор лифтов
 
-<!--
-  КАК ЗАПОЛНЯТЬ
-  1. Коротко: 1–2 страницы текста плюс диаграммы. Каждый раздел — несколько предложений или таблица.
-  2. Диаграммы Mermaid: соло ≥ 2, пара ≥ 3. Они должны соответствовать РЕАЛЬНОМУ коду:
-     изменили классы — обновите диаграмму в том же PR.
-  3. Ниже диаграммы нарисованы для учебной темы «Библиотека». Замените их своими.
-     Проверить синтаксис можно на https://mermaid.live.
-  4. На защите вы объясняете каждый класс и каждую стрелку. ИИ помогает, но отвечаете вы.
--->
+Документ описывает, из каких частей состоит решение и почему они разделены именно так.
+Код в дни 6–9 пишется по этой схеме.
 
-## 1. Обзор
+## 1. Структура решения
 
-<!-- 2–4 предложения: что делает приложение и как устроено в целом. -->
-
-<описание>
-
-## 2. Структура решения
-
-| Проект | Тип | Ответственность | Зависит от |
-|---|---|---|---|
-| `<Project>.Core` | classlib | Бизнес-логика: модели, правила, сервисы, интерфейсы | — |
-| `<Project>.App` | console / wpf / … | Ввод-вывод, меню, вызов сервисов Core | `Core` |
-| `<Project>.Tests` | xunit / nunit | Модульные и сценарные тесты | `Core` |
-
-**Правило зависимостей:** `Core` ни от чего не зависит и не использует `Console`, UI и сеть. `App` и `Tests` зависят от `Core`, а не друг от друга.
-
-## 3. Компоненты
-
-```mermaid
-flowchart LR
-    User(["Пользователь"]) --> Menu
-    subgraph App["Library.App — интерфейс"]
-        Menu["ConsoleMenu"]
-    end
-    subgraph Core["Library.Core — бизнес-логика"]
-        Service["LoanService"]
-        Domain["Domain: Book, Reader, Loan"]
-        Ports["Интерфейсы: ILoanRepository, TimeProvider"]
-        Storage["Storage: JsonLoanRepository"]
-    end
-    Tests["Library.Tests"] --> Service
-    Menu --> Service
-    Service --> Domain
-    Service --> Ports
-    Storage -. реализует .-> Ports
+```
+src/
+├── Elevator.Core/     бизнес-логика: домен, диспетчеризация, симуляция, статистика
+└── Elevator.App/      консольный интерфейс: меню, ввод, отрисовка кадра
+tests/
+└── Elevator.Tests/    модульные и сценарные тесты Core
 ```
 
-## 4. Модель предметной области
+Правило зависимостей:
+
+- `Core` не ссылается на `App`, не использует `Console`, файлы и сеть.
+- `App` ссылается на `Core` и знает только про его публичные контракты.
+- `Tests` ссылается **только** на `Core` — если тест требует консоль, значит логика утекла не туда.
+
+Причина такой границы простая: симуляцию нужно прогонять тысячами тиков в тестах, без ввода с клавиатуры и без ожидания. Всё, что мешает этому, живёт в `App`.
+
+## 2. Диаграмма классов
 
 ```mermaid
 classDiagram
-    class Book {
-        +string Isbn
-        +string Title
-        +int CopiesAvailable
+    class Simulation {
+        +int CurrentTick
+        +Building Building
+        +SimulationStatistics Statistics
+        +Tick() void
+        +Run(int ticks) void
     }
-    class Reader {
-        +string Id
-        +string Name
+
+    class Building {
+        +int Floors
+        +IReadOnlyList~Elevator~ Elevators
+        +IReadOnlyList~HallCall~ HallCalls
+        +AddHallCall(int floor, Direction direction) void
     }
-    class Loan {
-        <<record>>
-        +Guid Id
-        +string Isbn
-        +string ReaderId
-        +DateTimeOffset DueAt
-        +IsOverdue(DateTimeOffset now) bool
+
+    class Elevator {
+        +int Id
+        +int CurrentFloor
+        +ElevatorState State
+        +Direction Direction
+        +int Capacity
+        +int PassengerCount
+        +int Distance
+        +Step() void
     }
-    class ILoanRepository {
+
+    class HallCall {
+        +int Floor
+        +Direction Direction
+        +int CreatedAtTick
+    }
+
+    class Passenger {
+        +int From
+        +int To
+        +int ArrivedAtTick
+        +int BoardedAtTick
+        +int DeliveredAtTick
+        +int WaitTicks
+    }
+
+    class IDispatchStrategy {
         <<interface>>
-        +Add(Loan loan)
-        +FindByReader(string readerId) IReadOnlyList~Loan~
+        +Choose(elevators, call) Elevator
     }
-    class LoanService {
-        -ILoanRepository repository
-        -TimeProvider clock
-        +Issue(string isbn, string readerId) Loan
-        +Overdue() IEnumerable~Loan~
+
+    class NearestIdleStrategy {
+        +Choose(elevators, call) Elevator
     }
-    class LoanLimitExceededException
-    LoanService --> ILoanRepository : хранит выдачи
-    LoanService ..> Loan : создаёт
-    LoanService ..> LoanLimitExceededException : бросает
-    Reader "1" --> "0..3" Loan
-    Book "1" --> "*" Loan
+
+    class ScanStrategy {
+        +Choose(elevators, call) Elevator
+    }
+
+    class SimulationStatistics {
+        +double AverageWait
+        +int MaxWait
+        +int Delivered
+        +int Refused
+        +DistanceByElevator()
+    }
+
+    class ElevatorState {
+        <<enumeration>>
+        Idle
+        MovingUp
+        MovingDown
+        DoorsOpen
+        Maintenance
+    }
+
+    class Direction {
+        <<enumeration>>
+        Up
+        Down
+        None
+    }
+
+    Simulation --> Building
+    Simulation --> IDispatchStrategy
+    Simulation --> SimulationStatistics
+    Building --> Elevator
+    Building --> HallCall
+    Elevator --> ElevatorState
+    Elevator --> Direction
+    Elevator --> Passenger
+    IDispatchStrategy <|.. NearestIdleStrategy
+    IDispatchStrategy <|.. ScanStrategy
+    Simulation ..> Passenger
 ```
 
-## 5. Ключевой сценарий
+Стратегии подключаются через `IDispatchStrategy`: симуляция не знает, какая из них работает, поэтому одну и ту же сцену можно прогнать дважды и сравнить (US-06).
 
-<!-- Диаграмма последовательности для самой важной истории. Покажите и «счастливый путь», и ошибку. -->
-
-```mermaid
-sequenceDiagram
-    actor U as Читатель
-    participant M as ConsoleMenu
-    participant S as LoanService
-    participant R as ILoanRepository
-    U->>M: «Взять книгу»
-    M->>S: Issue(isbn, readerId)
-    S->>R: FindByReader(readerId)
-    R-->>S: активные выдачи
-    alt меньше 3 книг
-        S->>R: Add(loan)
-        S-->>M: Loan
-        M-->>U: «Вернуть до 15.09»
-    else лимит исчерпан
-        S-->>M: LoanLimitExceededException
-        M-->>U: «Лимит — 3 книги»
-    end
-```
-
-## 6. Состояния
-
-<!-- Для тем с состояниями (игры, автоматы, заказы, лифты) — диаграмма состояний ключевой сущности.
-     Если состояний нет, раздел можно удалить. -->
+## 3. Диаграмма состояний лифта
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Available
-    Available --> Loaned: Issue
-    Available --> Reserved: Reserve
-    Reserved --> Loaned: Issue
-    Loaned --> Available: Return
-    Loaned --> Overdue: срок истёк
-    Overdue --> Available: Return + штраф
+    [*] --> Idle
+
+    Idle --> DoorsOpen : вызов на текущем этаже
+    Idle --> MovingUp : ближайший вызов выше
+    Idle --> MovingDown : ближайший вызов ниже
+
+    MovingUp --> DoorsOpen : этаж с вызовом
+    MovingDown --> DoorsOpen : этаж с вызовом
+
+    DoorsOpen --> MovingUp : двери закрыты, есть вызов выше
+    DoorsOpen --> MovingDown : двери закрыты, есть вызов ниже
+    DoorsOpen --> Idle : вызовов не осталось
+
+    Idle --> Maintenance : вывод из обслуживания
+    DoorsOpen --> Maintenance : вывод из обслуживания
+    Maintenance --> Idle : возврат в обслуживание
 ```
 
-## 7. Структуры данных и алгоритмы
+Правила переходов, которые проверяются тестами:
 
-| Где | Что выбрано | Почему | Сложность |
-|---|---|---|---|
-| <Поиск выдач по читателю> | `Dictionary<string, List<Loan>>` | <быстрый доступ по ключу> | O(1) |
-| <Очередь резерва> | `Queue<string>` | <первым пришёл — первым получил> | O(1) |
-| | | | |
+- из `DoorsOpen` нельзя перейти в `MovingUp`, пока двери не закрыты;
+- при перегрузе лифт остаётся в `DoorsOpen`, сколько бы тиков ни прошло;
+- в `Maintenance` машина не реагирует на вызовы, пока её не вернули в строй.
 
-## 8. Паттерны и принципы
+## 4. Ключевые решения
 
-| Паттерн | Где | Зачем |
-|---|---|---|
-| Repository | `ILoanRepository` | Подменить хранилище в тестах реализацией в памяти |
-| Strategy | <`IFinePolicy`> | <Разные правила расчёта штрафа без `if` по типу> |
-| Observer (`event`) | <`LoanService.LoanIssued`> | <UI узнаёт о событиях, а Core не зависит от UI> |
-| | | |
+**Симуляция по тикам, а не по событиям.** Тик — это атомарный шаг, за который каждый лифт делает ровно одно действие. Это делает прогон воспроизводимым: один и тот же сценарий всегда даёт один и тот же результат, а тест может проверить состояние на любом шаге, а не только в конце.
 
-## 9. Ошибки и валидация
+**Диспетчер — интерфейс, а не ветвление внутри лифта.** Лифт умеет только ехать и открывать двери. Решение «кто поедет» принимает отдельный объект. Так две стратегии живут рядом и сравниваются на одном сценарии.
 
-<!-- Какие собственные исключения есть, где проверяются входные данные, как App показывает ошибки. -->
+**Пассажир — полноценная сущность.** Он мог быть просто счётчиком, но тогда не посчитать время ожидания. Пассажир запоминает тик прибытия, посадки и высадки, статистика считается из этих отметок.
 
-| Ситуация | Исключение или результат | Что видит пользователь |
-|---|---|---|
-| <Превышен лимит> | `<LoanLimitExceededException>` | <«Лимит — 3 книги»> |
-| | | |
+**Никакой случайности.** Сценарий нагрузки — это список «на таком тике на таком этаже появился такой пассажир». Случайный генератор дал бы неповторяемые тесты, поэтому его нет.
 
-## 10. Тестируемость
+**Вместимость — инвариант лифта.** Публичного сеттера у счётчика пассажиров нет: изменить его можно только посадкой и высадкой, обе проходят через проверку лимита.
 
-| Внешняя зависимость | Абстракция | В тестах |
-|---|---|---|
-| Время | `TimeProvider` | `FakeTimeProvider` |
-| Случайность | <`Random` с seed через конструктор> | <фиксированный seed> |
-| Файлы | <`ILoanRepository`> | <`InMemoryLoanRepository`> |
+## 5. Тестируемость
 
-**Что и как тестируем:** модульные тесты — правила и расчёты в <...>; сценарные тесты — Test Stories на уровне сервисов (`tests/<Project>.Tests/Scenarios/`).
-
-## 11. Решения и компромиссы
-
-| # | Решение | Альтернативы | Почему так |
-|---|---|---|---|
-| 1 | <Храним состояние в JSON> | <SQLite, CSV> | <Без внешних зависимостей, легко читать глазами> |
-| 2 | | | |
-
-## 12. Кто за что отвечает
-
-<!-- Для пары: какие модули и классы чьи. Соло: удалите раздел. -->
-
-| Модуль или класс | Ответственный |
+| Что нужно проверить | Через что проверяется |
 |---|---|
-| | @<логин> |
+| Доехал ли лифт | `Elevator.CurrentFloor` после `Simulation.Tick()` |
+| Открылись ли двери | `Elevator.State == DoorsOpen` |
+| Перегруз | `Elevator.PassengerCount` не растёт, `State` не меняется |
+| Выбор машины | `IDispatchStrategy` как отдельный объект, подменяется на тестовую реализацию |
+| Время ожидания | `Passenger.WaitTicks` после доставки |
+| Сервис | флаг обслуживания на `Elevator` |
+
+Всё, что могло бы сделать тест нестабильным — время, случайность, консоль, — либо отсутствует, либо спрятано за абстракцией. Поэтому прогон на 1000 тиков в тесте занимает миллисекунды.
+
+## 6. Как истории ложатся на код
+
+| История | Компонент |
+|---|---|
+| US-01, US-02 | `Elevator.Step`, `Building.AddHallCall` |
+| US-03 | `Elevator.Capacity`, посадка и высадка |
+| US-04 | `NearestIdleStrategy` |
+| US-05 | `ScanStrategy` |
+| US-06 | `Simulation.Run`, `SimulationStatistics` |
+| US-07 | `ElevatorState.Maintenance`, переназначение вызовов |
+| US-08 | отдельный класс сохранения в `Core`, файл — в `App` |
+
+## 7. Что можно расширить позже
+
+- вес пассажиров вместо счётчика мест;
+- несколько зданий с общим диспетчером;
+- визуализация кадра в окне вместо консоли — `Core` при этом не меняется, потому что он про `Console` не знает.
