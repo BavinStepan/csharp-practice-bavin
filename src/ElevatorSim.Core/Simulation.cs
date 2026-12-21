@@ -1,4 +1,4 @@
-﻿using ElevatorSim.Core.Domain;
+using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Core;
 
@@ -13,7 +13,15 @@ public sealed class Simulation
 
     public int CurrentTick { get; private set; }
 
-    public void Tick() => CurrentTick++;
+    public void Tick()
+    {
+        foreach (var elevator in Building.Elevators)
+        {
+            elevator.Step();
+        }
+
+        CurrentTick++;
+    }
 
     public void Run(int ticks)
     {
@@ -28,4 +36,3 @@ public sealed class Simulation
         }
     }
 }
-

@@ -1,30 +1,113 @@
-﻿using ElevatorSim.Core.Domain;
+using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
 public class ElevatorTests
 {
     [Fact]
-    public void MoveTo_UpdatesFloorAndDistance()
+    public void Step_MovesOneFloorPerTick()
     {
         var elevator = new Elevator(1, 1, 4);
+        elevator.Request(4);
 
-        elevator.MoveTo(4);
+        elevator.Step();
+        Assert.Equal(2, elevator.CurrentFloor);
+        Assert.Equal(ElevatorState.MovingUp, elevator.State);
+        Assert.Equal(Direction.Up, elevator.Direction);
 
-        Assert.Equal(4, elevator.CurrentFloor);
-        Assert.Equal(3, elevator.Distance);
+        elevator.Step();
+        Assert.Equal(3, elevator.CurrentFloor);
     }
 
     [Fact]
-    public void MoveTo_LowerFloor_AddsDistance()
+    public void Step_ArrivesAndKeepsDoorsOpenTwoTicks()
+    {
+        var elevator = new Elevator(1, 1, 4);
+        elevator.Request(3);
+
+        elevator.Step();
+        elevator.Step();
+        Assert.Equal(3, elevator.CurrentFloor);
+
+        elevator.Step();
+        Assert.Equal(ElevatorState.DoorsOpen, elevator.State);
+        Assert.Equal(2, elevator.DoorsTicksLeft);
+
+        elevator.Step();
+        Assert.Equal(ElevatorState.DoorsOpen, elevator.State);
+        Assert.Equal(1, elevator.DoorsTicksLeft);
+
+        elevator.Step();
+        Assert.Equal(ElevatorState.Idle, elevator.State);
+        Assert.Equal(0, elevator.DoorsTicksLeft);
+        Assert.Equal(3, elevator.CurrentFloor);
+        Assert.Equal(2, elevator.Distance);
+    }
+
+    [Fact]
+    public void Step_AfterDoorsClose_MovesOnlyOnNextTick()
+    {
+        var elevator = new Elevator(1, 1, 4);
+        elevator.Request(2);
+
+        elevator.Step();
+        elevator.Step();
+        elevator.Step();
+        Assert.Equal(ElevatorState.DoorsOpen, elevator.State);
+
+        elevator.Request(4);
+        elevator.Step();
+
+        Assert.Equal(2, elevator.CurrentFloor);
+        Assert.Equal(ElevatorState.Idle, elevator.State);
+
+        elevator.Step();
+
+        Assert.Equal(3, elevator.CurrentFloor);
+    }
+
+    [Fact]
+    public void Request_CurrentFloor_OpensDoorsWithoutMoving()
+    {
+        var elevator = new Elevator(1, 5, 4);
+
+        elevator.Request(5);
+        elevator.Step();
+
+        Assert.Equal(5, elevator.CurrentFloor);
+        Assert.Equal(ElevatorState.DoorsOpen, elevator.State);
+        Assert.Equal(0, elevator.Distance);
+    }
+
+    [Fact]
+    public void Step_ReachesTopFloor()
+    {
+        var elevator = new Elevator(1, 1, 4);
+        elevator.Request(10);
+
+        for (var i = 0; i < 9; i++)
+        {
+            elevator.Step();
+        }
+
+        Assert.Equal(10, elevator.CurrentFloor);
+
+        elevator.Step();
+        Assert.Equal(ElevatorState.DoorsOpen, elevator.State);
+    }
+
+    [Fact]
+    public void Step_MovesDownAndCountsDistance()
     {
         var elevator = new Elevator(1, 7, 4);
+        elevator.Request(5);
 
-        elevator.MoveTo(5);
-        elevator.MoveTo(1);
+        elevator.Step();
 
-        Assert.Equal(1, elevator.CurrentFloor);
-        Assert.Equal(6, elevator.Distance);
+        Assert.Equal(6, elevator.CurrentFloor);
+        Assert.Equal(Direction.Down, elevator.Direction);
+        Assert.Equal(ElevatorState.MovingDown, elevator.State);
+        Assert.Equal(1, elevator.Distance);
     }
 
     [Fact]
@@ -47,4 +130,3 @@ public class ElevatorTests
         Assert.Throws<ArgumentOutOfRangeException>(act);
     }
 }
-
