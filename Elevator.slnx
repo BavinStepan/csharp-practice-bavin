@@ -1,0 +1,10 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ElevatorSim.App/ElevatorSim.App.csproj" />
+    <Project Path="src/ElevatorSim.Core/ElevatorSim.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ElevatorSim.Tests/ElevatorSim.Tests.csproj" />
+  </Folder>
+</Solution>
+

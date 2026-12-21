@@ -87,7 +87,7 @@
 
 ### День 6 — 21.12
 
-- [ ] PR `chore/skeleton`: `Elevator.sln`, Core / App / Tests, контракты, заглушка меню, CI зелёный (КТ5)
+- [ ] PR `chore/skeleton`: `Elevator.slnx`, проекты `ElevatorSim.Core` / `.App` / `.Tests`, контракты, заглушка меню, CI зелёный (КТ5)
 - [ ] В ruleset `protect-main` включена проверка `build-and-test`
 - [ ] PR `feature/us-01-cabin`: движение кабины по тикам (US-01)
 
