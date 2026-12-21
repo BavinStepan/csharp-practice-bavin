@@ -1,7 +1,8 @@
-﻿namespace ElevatorSim.Core.Domain;
+namespace ElevatorSim.Core.Domain;
 
 public sealed class Elevator
 {
+    private const int DoorsOpenTicks = 2;
     private readonly List<Passenger> _passengers = new();
 
     public Elevator(int id, int initialFloor, int capacity)
@@ -27,9 +28,13 @@ public sealed class Elevator
 
     public int CurrentFloor { get; private set; }
 
+    public int? TargetFloor { get; private set; }
+
     public ElevatorState State { get; private set; } = ElevatorState.Idle;
 
     public Direction Direction { get; private set; } = Direction.None;
+
+    public int DoorsTicksLeft { get; private set; }
 
     public int Distance { get; private set; }
 
@@ -39,15 +44,51 @@ public sealed class Elevator
 
     public bool HasFreeSeat => PassengerCount < Capacity;
 
-    public void MoveTo(int floor)
+    public void Request(int floor)
     {
         if (floor < 1)
         {
             throw new ArgumentOutOfRangeException(nameof(floor), "Этаж должен быть положительным.");
         }
 
-        Distance += Math.Abs(floor - CurrentFloor);
-        CurrentFloor = floor;
+        TargetFloor = floor;
+    }
+
+    public void Step()
+    {
+        if (State == ElevatorState.DoorsOpen)
+        {
+            DoorsTicksLeft--;
+            if (DoorsTicksLeft <= 0)
+            {
+                State = ElevatorState.Idle;
+            }
+
+            return;
+        }
+
+        if (TargetFloor is not int target)
+        {
+            return;
+        }
+
+        if (target == CurrentFloor)
+        {
+            OpenDoors();
+            return;
+        }
+
+        Direction = target > CurrentFloor ? Direction.Up : Direction.Down;
+        State = Direction == Direction.Up ? ElevatorState.MovingUp : ElevatorState.MovingDown;
+        CurrentFloor += Direction == Direction.Up ? 1 : -1;
+        Distance++;
+    }
+
+    private void OpenDoors()
+    {
+        State = ElevatorState.DoorsOpen;
+        DoorsTicksLeft = DoorsOpenTicks;
+        Direction = Direction.None;
+        TargetFloor = null;
     }
 }
-
