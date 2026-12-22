@@ -1,4 +1,4 @@
-﻿using ElevatorSim.Core.Exceptions;
+using ElevatorSim.Core.Exceptions;
 
 namespace ElevatorSim.Core.Domain;
 
@@ -6,6 +6,7 @@ public sealed class Building
 {
     private readonly List<Elevator> _elevators;
     private readonly List<HallCall> _hallCalls = new();
+    private readonly List<Passenger> _waiting = new();
 
     public Building(int floors, IEnumerable<Elevator> elevators)
     {
@@ -30,6 +31,8 @@ public sealed class Building
 
     public IReadOnlyList<HallCall> HallCalls => _hallCalls;
 
+    public IReadOnlyList<Passenger> Waiting => _waiting;
+
     public void AddHallCall(int floor, Direction direction, int tick)
     {
         if (floor < 1 || floor > Floors)
@@ -45,6 +48,33 @@ public sealed class Building
         _hallCalls.Add(new HallCall(floor, direction, tick));
     }
 
+    public void AddPassenger(Passenger passenger, int tick)
+    {
+        ArgumentNullException.ThrowIfNull(passenger);
+
+        if (passenger.From < 1 || passenger.From > Floors || passenger.To < 1 || passenger.To > Floors)
+        {
+            throw new SimulationException($"Пассажир {passenger.Id} едет вне диапазона 1..{Floors}.");
+        }
+
+        _waiting.Add(passenger);
+        AddHallCall(passenger.From, passenger.TravelDirection, tick);
+    }
+
+    public List<Passenger> TakeWaitingAt(int floor)
+    {
+        var taken = _waiting.Where(passenger => passenger.From == floor).ToList();
+
+        foreach (var passenger in taken)
+        {
+            _waiting.Remove(passenger);
+        }
+
+        return taken;
+    }
+
+    public void RemoveHallCallsAt(int floor) => _hallCalls.RemoveAll(call => call.Floor == floor);
+
     public Elevator GetElevator(int id)
     {
         var elevator = _elevators.FirstOrDefault(e => e.Id == id)
@@ -53,4 +83,3 @@ public sealed class Building
         return elevator;
     }
 }
-

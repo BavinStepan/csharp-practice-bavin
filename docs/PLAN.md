@@ -89,11 +89,11 @@
 
 - [x] PR `chore/skeleton`: `Elevator.slnx`, проекты `ElevatorSim.Core` / `.App` / `.Tests`, контракты, заглушка меню, CI зелёный (КТ5)
 - [ ] В ruleset `protect-main` включена проверка `build-and-test`
-- [ ] PR `feature/us-01-cabin`: движение кабины по тикам (US-01)
+- [x] PR `feature/us-01-cabin`: движение кабины по тикам (US-01)
 
 ### День 7 — 22.12
 
-- [ ] PR `feature/us-02-ride`: поездка пассажира, вызовы с этажей и из кабины (US-02)
+- [x] PR `feature/us-02-ride`: поездка пассажира, вызовы с этажей и из кабины (US-02)
 - [ ] PR `feature/us-03-capacity`: вместимость, посадка и высадка (US-03)
 - [ ] Проверка покрытия `Core` в CI → Summary, не ниже 60 % на этот момент
 

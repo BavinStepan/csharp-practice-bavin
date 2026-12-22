@@ -15,9 +15,16 @@ public sealed class Simulation
 
     public void Tick()
     {
+        AssignCalls();
+
         foreach (var elevator in Building.Elevators)
         {
             elevator.Step();
+
+            if (elevator.JustOpened)
+            {
+                ServeFloor(elevator);
+            }
         }
 
         CurrentTick++;
@@ -34,5 +41,33 @@ public sealed class Simulation
         {
             Tick();
         }
+    }
+
+    private void AssignCalls()
+    {
+        foreach (var elevator in Building.Elevators.Where(e => e.State == ElevatorState.Idle))
+        {
+            var call = Building.HallCalls
+                .OrderBy(hallCall => Math.Abs(hallCall.Floor - elevator.CurrentFloor))
+                .ThenBy(hallCall => hallCall.Floor)
+                .FirstOrDefault();
+
+            if (call is not null)
+            {
+                elevator.Request(call.Floor);
+            }
+        }
+    }
+
+    private void ServeFloor(Elevator elevator)
+    {
+        elevator.Unload(CurrentTick);
+
+        foreach (var passenger in Building.TakeWaitingAt(elevator.CurrentFloor))
+        {
+            elevator.Board(passenger, CurrentTick);
+        }
+
+        Building.RemoveHallCallsAt(elevator.CurrentFloor);
     }
 }
