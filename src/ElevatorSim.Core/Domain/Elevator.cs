@@ -2,8 +2,10 @@ namespace ElevatorSim.Core.Domain;
 
 public sealed class Elevator
 {
-    private const int DoorsOpenTicks = 2;
+    public const int DoorsOpenTicks = 2;
+
     private readonly List<Passenger> _passengers = new();
+    private readonly SortedSet<int> _cabinCalls = new();
 
     public Elevator(int id, int initialFloor, int capacity)
     {
@@ -42,7 +44,11 @@ public sealed class Elevator
 
     public IReadOnlyList<Passenger> Passengers => _passengers;
 
+    public IReadOnlyCollection<int> CabinCalls => _cabinCalls;
+
     public bool HasFreeSeat => PassengerCount < Capacity;
+
+    public bool JustOpened => State == ElevatorState.DoorsOpen && DoorsTicksLeft == DoorsOpenTicks;
 
     public void Request(int floor)
     {
@@ -51,7 +57,29 @@ public sealed class Elevator
             throw new ArgumentOutOfRangeException(nameof(floor), "Этаж должен быть положительным.");
         }
 
-        TargetFloor = floor;
+        _cabinCalls.Add(floor);
+    }
+
+    public void Board(Passenger passenger, int tick)
+    {
+        ArgumentNullException.ThrowIfNull(passenger);
+
+        passenger.Board(tick);
+        _passengers.Add(passenger);
+        _cabinCalls.Add(passenger.To);
+    }
+
+    public int Unload(int tick)
+    {
+        var leaving = _passengers.Where(passenger => passenger.To == CurrentFloor).ToList();
+
+        foreach (var passenger in leaving)
+        {
+            passenger.Deliver(tick);
+            _passengers.Remove(passenger);
+        }
+
+        return leaving.Count;
     }
 
     public void Step()
@@ -67,14 +95,20 @@ public sealed class Elevator
             return;
         }
 
+        TargetFloor = NextTarget();
         if (TargetFloor is not int target)
         {
+            State = ElevatorState.Idle;
+            Direction = Direction.None;
             return;
         }
 
         if (target == CurrentFloor)
         {
-            OpenDoors();
+            _cabinCalls.Remove(target);
+            State = ElevatorState.DoorsOpen;
+            DoorsTicksLeft = DoorsOpenTicks;
+            Direction = Direction.None;
             return;
         }
 
@@ -84,11 +118,16 @@ public sealed class Elevator
         Distance++;
     }
 
-    private void OpenDoors()
+    private int? NextTarget()
     {
-        State = ElevatorState.DoorsOpen;
-        DoorsTicksLeft = DoorsOpenTicks;
-        Direction = Direction.None;
-        TargetFloor = null;
+        if (_cabinCalls.Count == 0)
+        {
+            return null;
+        }
+
+        return _cabinCalls
+            .OrderBy(floor => Math.Abs(floor - CurrentFloor))
+            .ThenBy(floor => floor)
+            .First();
     }
 }
