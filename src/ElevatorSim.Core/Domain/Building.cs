@@ -61,17 +61,10 @@ public sealed class Building
         AddHallCall(passenger.From, passenger.TravelDirection, tick);
     }
 
-    public List<Passenger> TakeWaitingAt(int floor)
-    {
-        var taken = _waiting.Where(passenger => passenger.From == floor).ToList();
+    public IReadOnlyList<Passenger> WaitingAt(int floor) =>
+        _waiting.Where(passenger => passenger.From == floor).ToList();
 
-        foreach (var passenger in taken)
-        {
-            _waiting.Remove(passenger);
-        }
-
-        return taken;
-    }
+    public void RemoveWaiting(Passenger passenger) => _waiting.Remove(passenger);
 
     public void RemoveHallCallsAt(int floor) => _hallCalls.RemoveAll(call => call.Floor == floor);
 

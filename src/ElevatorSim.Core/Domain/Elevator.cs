@@ -48,6 +48,8 @@ public sealed class Elevator
 
     public bool HasFreeSeat => PassengerCount < Capacity;
 
+    public int Refused { get; private set; }
+
     public bool JustOpened => State == ElevatorState.DoorsOpen && DoorsTicksLeft == DoorsOpenTicks;
 
     public void Request(int floor)
@@ -60,13 +62,25 @@ public sealed class Elevator
         _cabinCalls.Add(floor);
     }
 
-    public void Board(Passenger passenger, int tick)
+    public bool TryBoard(Passenger passenger, int tick)
     {
         ArgumentNullException.ThrowIfNull(passenger);
+
+        if (!HasFreeSeat)
+        {
+            if (passenger.RefusedAtTick is null)
+            {
+                passenger.Refuse(tick);
+                Refused++;
+            }
+
+            return false;
+        }
 
         passenger.Board(tick);
         _passengers.Add(passenger);
         _cabinCalls.Add(passenger.To);
+        return true;
     }
 
     public int Unload(int tick)

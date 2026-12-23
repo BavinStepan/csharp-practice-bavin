@@ -63,9 +63,12 @@ public sealed class Simulation
     {
         elevator.Unload(CurrentTick);
 
-        foreach (var passenger in Building.TakeWaitingAt(elevator.CurrentFloor))
+        foreach (var passenger in Building.WaitingAt(elevator.CurrentFloor))
         {
-            elevator.Board(passenger, CurrentTick);
+            if (elevator.TryBoard(passenger, CurrentTick))
+            {
+                Building.RemoveWaiting(passenger);
+            }
         }
 
         Building.RemoveHallCallsAt(elevator.CurrentFloor);

@@ -33,6 +33,10 @@ public sealed class Passenger
 
     public int? WaitTicks => BoardedAtTick - ArrivedAtTick;
 
+    public int? RefusedAtTick { get; private set; }
+
+    public void Refuse(int tick) => RefusedAtTick ??= tick;
+
     public Direction TravelDirection => To > From ? Direction.Up : Direction.Down;
 
     public void Board(int tick)
