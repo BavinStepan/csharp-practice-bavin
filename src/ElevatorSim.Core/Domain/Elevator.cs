@@ -122,7 +122,6 @@ public sealed class Elevator
             _cabinCalls.Remove(target);
             State = ElevatorState.DoorsOpen;
             DoorsTicksLeft = DoorsOpenTicks;
-            Direction = Direction.None;
             return;
         }
 
@@ -137,6 +136,34 @@ public sealed class Elevator
         if (_cabinCalls.Count == 0)
         {
             return null;
+        }
+
+        if (Direction == Direction.Up)
+        {
+            var above = _cabinCalls
+                .Where(floor => floor >= CurrentFloor)
+                .OrderBy(floor => floor)
+                .Cast<int?>()
+                .FirstOrDefault();
+
+            if (above is not null)
+            {
+                return above;
+            }
+        }
+
+        if (Direction == Direction.Down)
+        {
+            var below = _cabinCalls
+                .Where(floor => floor <= CurrentFloor)
+                .OrderByDescending(floor => floor)
+                .Cast<int?>()
+                .FirstOrDefault();
+
+            if (below is not null)
+            {
+                return below;
+            }
         }
 
         return _cabinCalls
