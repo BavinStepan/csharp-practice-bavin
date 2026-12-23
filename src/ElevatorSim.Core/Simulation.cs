@@ -1,15 +1,19 @@
+using ElevatorSim.Core.Dispatching;
 using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Core;
 
 public sealed class Simulation
 {
-    public Simulation(Building building)
+    public Simulation(Building building, IDispatchStrategy? dispatch = null)
     {
         Building = building;
+        Dispatch = dispatch ?? new NearestIdleStrategy();
     }
 
     public Building Building { get; }
+
+    public IDispatchStrategy Dispatch { get; }
 
     public int CurrentTick { get; private set; }
 
@@ -45,17 +49,17 @@ public sealed class Simulation
 
     private void AssignCalls()
     {
-        foreach (var elevator in Building.Elevators.Where(e => e.State == ElevatorState.Idle))
+        foreach (var call in Building.HallCalls.ToList())
         {
-            var call = Building.HallCalls
-                .OrderBy(hallCall => Math.Abs(hallCall.Floor - elevator.CurrentFloor))
-                .ThenBy(hallCall => hallCall.Floor)
-                .FirstOrDefault();
+            var elevator = Dispatch.Choose(Building.Elevators, call);
 
-            if (call is not null)
+            if (elevator is null)
             {
-                elevator.Request(call.Floor);
+                continue;
             }
+
+            elevator.Request(call.Floor);
+            Building.RemoveHallCall(call);
         }
     }
 
@@ -70,7 +74,5 @@ public sealed class Simulation
                 Building.RemoveWaiting(passenger);
             }
         }
-
-        Building.RemoveHallCallsAt(elevator.CurrentFloor);
     }
 }

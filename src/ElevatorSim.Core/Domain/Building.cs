@@ -68,6 +68,8 @@ public sealed class Building
 
     public void RemoveHallCallsAt(int floor) => _hallCalls.RemoveAll(call => call.Floor == floor);
 
+    public void RemoveHallCall(HallCall call) => _hallCalls.Remove(call);
+
     public Elevator GetElevator(int id)
     {
         var elevator = _elevators.FirstOrDefault(e => e.Id == id)
