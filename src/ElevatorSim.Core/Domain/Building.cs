@@ -86,4 +86,39 @@ public sealed class Building
 
         return elevator;
     }
+
+    public void EnterMaintenance(int elevatorId)
+    {
+        var elevator = GetElevator(elevatorId);
+
+        if (elevator.State == ElevatorState.Maintenance)
+        {
+            return;
+        }
+
+        if (elevator.PassengerCount > 0)
+        {
+            throw new SimulationException($"Лифт {elevatorId} не может уйти в сервис с пассажирами.");
+        }
+
+        if (elevator.State == ElevatorState.DoorsOpen)
+        {
+            throw new SimulationException($"Лифт {elevatorId} должен закрыть двери перед сервисом.");
+        }
+
+        if (_elevators.Count(other => other.State != ElevatorState.Maintenance) <= 1)
+        {
+            throw new SimulationException("Нельзя вывести в сервис все лифты: должен остаться хотя бы один рабочий.");
+        }
+
+        foreach (var floor in elevator.TakeCabinCalls())
+        {
+            var direction = floor > elevator.CurrentFloor ? Direction.Up : Direction.Down;
+            AddHallCall(floor, direction, tick: 0);
+        }
+
+        elevator.EnterMaintenance();
+    }
+
+    public void ExitMaintenance(int elevatorId) => GetElevator(elevatorId).ExitMaintenance();
 }
