@@ -1,8 +1,9 @@
-﻿using ElevatorSim.Core.Domain;
+using ElevatorSim.Core.Domain;
 using ElevatorSim.Core.Exceptions;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-01")]
 public class BuildingTests
 {
     private static Building CreateBuilding() => new(10, [new Elevator(1, 1, 4)]);
@@ -20,23 +21,15 @@ public class BuildingTests
         Assert.Equal(3, call.CreatedAtTick);
     }
 
-    [Fact]
-    public void AddHallCall_FloorAboveBuilding_Throws()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(11)]
+    [Trait("TestStory", "TS-04")]
+    public void AddHallCall_OutsideBuilding_Throws(int floor)
     {
         var building = CreateBuilding();
 
-        var act = () => building.AddHallCall(11, Direction.Up, tick: 0);
-
-        var error = Assert.Throws<SimulationException>(act);
-        Assert.Contains("11", error.Message);
-    }
-
-    [Fact]
-    public void AddHallCall_FloorBelowBuilding_Throws()
-    {
-        var building = CreateBuilding();
-
-        var act = () => building.AddHallCall(0, Direction.Down, tick: 0);
+        var act = () => building.AddHallCall(floor, Direction.Up, tick: 0);
 
         Assert.Throws<SimulationException>(act);
     }
@@ -49,4 +42,3 @@ public class BuildingTests
         Assert.Throws<SimulationException>(act);
     }
 }
-

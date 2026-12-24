@@ -3,6 +3,7 @@ using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-01")]
 public class SimulationTests
 {
     [Fact]

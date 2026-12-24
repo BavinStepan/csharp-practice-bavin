@@ -5,6 +5,8 @@ namespace ElevatorSim.Tests;
 public class ElevatorTests
 {
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-01")]
     public void Step_MovesOneFloorPerTick()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -20,6 +22,8 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-01")]
     public void Step_ArrivesAndKeepsDoorsOpenTwoTicks()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -45,6 +49,8 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-01")]
     public void Step_AfterDoorsClose_MovesOnlyOnNextTick()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -67,6 +73,8 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-02")]
     public void Request_CurrentFloor_OpensDoorsWithoutMoving()
     {
         var elevator = new Elevator(1, 5, 4);
@@ -80,6 +88,8 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-03")]
     public void Step_ReachesTopFloor()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -97,6 +107,7 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
     public void Step_MovesDownAndCountsDistance()
     {
         var elevator = new Elevator(1, 7, 4);
@@ -111,6 +122,24 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-01")]
+    [Trait("TestStory", "TS-07")]
+    public void Step_NoCalls_KeepsElevatorStill()
+    {
+        var elevator = new Elevator(1, 5, 4);
+
+        for (var i = 0; i < 10; i++)
+        {
+            elevator.Step();
+        }
+
+        Assert.Equal(5, elevator.CurrentFloor);
+        Assert.Equal(0, elevator.Distance);
+        Assert.Equal(ElevatorState.Idle, elevator.State);
+    }
+
+    [Fact]
+    [Trait("Story", "US-02")]
     public void Passenger_BoardThenDeliver_CountsWait()
     {
         var passenger = new Passenger(1, from: 2, to: 7, arrivedAtTick: 5);
@@ -123,6 +152,7 @@ public class ElevatorTests
     }
 
     [Fact]
+    [Trait("Story", "US-03")]
     public void Elevator_WithZeroCapacity_Throws()
     {
         var act = () => new Elevator(1, 1, 0);

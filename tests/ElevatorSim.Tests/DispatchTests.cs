@@ -4,9 +4,11 @@ using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-04")]
 public class DispatchTests
 {
     [Fact]
+    [Trait("TestStory", "TS-08")]
     public void Ts08_TwoElevators_ChoosesClosest()
     {
         var near = new Elevator(1, 1, 4);
@@ -19,6 +21,7 @@ public class DispatchTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-09")]
     public void Ts09_EqualDistance_ChoosesLowerId()
     {
         var first = new Elevator(1, 4, 4);
