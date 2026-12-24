@@ -1,3 +1,5 @@
+using ElevatorSim.Core.Exceptions;
+
 namespace ElevatorSim.Core.Domain;
 
 public sealed class Elevator
@@ -59,7 +61,23 @@ public sealed class Elevator
             throw new ArgumentOutOfRangeException(nameof(floor), "Этаж должен быть положительным.");
         }
 
+        if (State == ElevatorState.Maintenance)
+        {
+            throw new SimulationException($"Лифт {Id} в сервисе и не принимает вызовы.");
+        }
+
         _cabinCalls.Add(floor);
+    }
+
+    public void EnterMaintenance() => State = ElevatorState.Maintenance;
+
+    public void ExitMaintenance() => State = ElevatorState.Idle;
+
+    public IReadOnlyList<int> TakeCabinCalls()
+    {
+        var calls = _cabinCalls.ToList();
+        _cabinCalls.Clear();
+        return calls;
     }
 
     public bool TryBoard(Passenger passenger, int tick)
@@ -98,6 +116,11 @@ public sealed class Elevator
 
     public void Step()
     {
+        if (State == ElevatorState.Maintenance)
+        {
+            return;
+        }
+
         if (State == ElevatorState.DoorsOpen)
         {
             DoorsTicksLeft--;

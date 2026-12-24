@@ -193,7 +193,7 @@ stateDiagram-v2
 | US-04 | `NearestIdleStrategy` |
 | US-05 | `ScanStrategy` |
 | US-06 | `Scenario`, `Simulation.RunUntilIdle`, `SimulationReport` |
-| US-07 | `ElevatorState.Maintenance`, переназначение вызовов |
+| US-07 | `Building.EnterMaintenance`, `ElevatorState.Maintenance` |
 | US-08 | отдельный класс сохранения в `Core`, файл — в `App` |
 
 ## 7. Что можно расширить позже
