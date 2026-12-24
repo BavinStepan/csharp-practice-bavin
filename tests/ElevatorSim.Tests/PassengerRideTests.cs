@@ -7,6 +7,8 @@ namespace ElevatorSim.Tests;
 public class PassengerRideTests
 {
     [Fact]
+    [Trait("Story", "US-02")]
+    [Trait("TestStory", "TS-01")]
     public void Ts01_OneCallOneRide_PassesThroughExpectedTicks()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -51,6 +53,7 @@ public class PassengerRideTests
     }
 
     [Fact]
+    [Trait("Story", "US-02")]
     public void Passenger_BoardsOnlyWhenDoorsOpenAtHisFloor()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -66,6 +69,7 @@ public class PassengerRideTests
     }
 
     [Fact]
+    [Trait("Story", "US-02")]
     public void CabinCall_AppearsAfterBoarding()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -79,6 +83,8 @@ public class PassengerRideTests
     }
 
     [Fact]
+    [Trait("Story", "US-02")]
+    [Trait("TestStory", "TS-04")]
     public void Passenger_OutsideBuilding_Throws()
     {
         var building = new Building(10, [new Elevator(1, 1, 4)]);

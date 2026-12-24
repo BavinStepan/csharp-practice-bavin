@@ -4,6 +4,7 @@ using ElevatorSim.Core.Storage;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-08")]
 public class PersistenceTests
 {
     private static Scenario CreateScenario() => new(
@@ -15,6 +16,7 @@ public class PersistenceTests
             .Select(index => new ScenarioPassenger(index + 1, From: 2 + index % 5, To: 8 + index % 3, ArrivedAtTick: index)));
 
     [Fact]
+    [Trait("TestStory", "TS-15")]
     public void Ts15_SaveAndRestore_ContinuesLikeContinuousRun()
     {
         var continuous = CreateScenario().CreateSimulation();

@@ -4,9 +4,11 @@ using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-05")]
 public class ScanTests
 {
     [Fact]
+    [Trait("TestStory", "TS-10")]
     public void MovingUp_TakesUpCallAbove()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -20,6 +22,7 @@ public class ScanTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-11")]
     public void MovingUp_IgnoresOppositeDirectionCall()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -45,6 +48,7 @@ public class ScanTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-10")]
     public void Scenario_ServesCallsInTravelOrder()
     {
         var elevator = new Elevator(1, 1, 4);

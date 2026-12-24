@@ -3,9 +3,11 @@ using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-03")]
 public class CapacityTests
 {
     [Fact]
+    [Trait("TestStory", "TS-05")]
     public void Ts05_FullCabin_PassengerWaitsAndElevatorKeepsMoving()
     {
         var elevator = new Elevator(1, 1, capacity: 1);
@@ -32,6 +34,7 @@ public class CapacityTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-06")]
     public void Ts06_SeatFreed_NextPassengerBoards()
     {
         var elevator = new Elevator(1, 1, capacity: 2);

@@ -4,9 +4,11 @@ using ElevatorSim.Core.Exceptions;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-07")]
 public class ServiceModeTests
 {
     [Fact]
+    [Trait("TestStory", "TS-14")]
     public void Ts14_ServiceMode_ReturnsPendingCallToQueueAndReassigns()
     {
         var first = new Elevator(1, 1, 4);
@@ -27,6 +29,7 @@ public class ServiceModeTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-16")]
     public void Ts16_ServiceWithPassengers_Throws()
     {
         var elevator = new Elevator(1, 1, 4);
@@ -41,6 +44,7 @@ public class ServiceModeTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-17")]
     public void Ts17_ServiceForLastWorkingElevator_Throws()
     {
         var first = new Elevator(1, 1, 4);

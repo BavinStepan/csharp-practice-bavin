@@ -4,9 +4,11 @@ using ElevatorSim.Core.Domain;
 
 namespace ElevatorSim.Tests;
 
+[Trait("Story", "US-06")]
 public class StatisticsTests
 {
     [Fact]
+    [Trait("TestStory", "TS-13")]
     public void Ts13_PeakProfile_MatchesDocumentedNumbers()
     {
         var scenario = new Scenario(
@@ -35,6 +37,7 @@ public class StatisticsTests
     }
 
     [Fact]
+    [Trait("TestStory", "TS-12")]
     public void Ts12_BothStrategies_DeliverEveryone()
     {
         var passengers = Enumerable
