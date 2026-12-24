@@ -194,7 +194,7 @@ stateDiagram-v2
 | US-05 | `ScanStrategy` |
 | US-06 | `Scenario`, `Simulation.RunUntilIdle`, `SimulationReport` |
 | US-07 | `Building.EnterMaintenance`, `ElevatorState.Maintenance` |
-| US-08 | отдельный класс сохранения в `Core`, файл — в `App` |
+| US-08 | `Simulation.Capture` / `Simulation.Restore`, `SimulationSnapshotJson` |
 
 ## 7. Что можно расширить позже
 

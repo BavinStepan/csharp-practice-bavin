@@ -1,5 +1,6 @@
 using ElevatorSim.Core.Dispatching;
 using ElevatorSim.Core.Domain;
+using ElevatorSim.Core.Storage;
 
 namespace ElevatorSim.Core;
 
@@ -81,7 +82,7 @@ public sealed class Simulation
 
     public SimulationReport Report()
     {
-        var passengers = Building.Passengers;
+        var passengers = Building.Passengers.Concat(_pending).ToList();
         var delivered = passengers.Where(passenger => passenger.IsDelivered).ToList();
         var waits = delivered.Select(passenger => passenger.WaitTicks ?? 0).ToList();
 
@@ -92,6 +93,126 @@ public sealed class Simulation
             MaxWait: waits.Count == 0 ? 0 : waits.Max(),
             DistanceByElevator: Building.Elevators.ToDictionary(elevator => elevator.Id, elevator => elevator.Distance),
             LastTick: Math.Max(0, CurrentTick - 1));
+    }
+
+    public SimulationSnapshot Capture()
+    {
+        var elevators = Building.Elevators
+            .Select(elevator => new ElevatorSnapshot(
+                elevator.Id,
+                elevator.Capacity,
+                elevator.CurrentFloor,
+                elevator.Distance,
+                elevator.State.ToString(),
+                elevator.Direction.ToString(),
+                elevator.DoorsTicksLeft,
+                elevator.CabinCalls.ToList(),
+                elevator.Passengers.Select(passenger => passenger.Id).ToList()))
+            .ToList();
+
+        var passengers = Building.Passengers
+            .Concat(_pending)
+            .Select(passenger => new PassengerSnapshot(
+                passenger.Id,
+                passenger.From,
+                passenger.To,
+                passenger.ArrivedAtTick,
+                passenger.BoardedAtTick,
+                passenger.DeliveredAtTick,
+                passenger.RefusedAtTick))
+            .ToList();
+
+        var hallCalls = Building.HallCalls
+            .Select(call => new HallCallSnapshot(call.Floor, call.Direction.ToString(), call.CreatedAtTick))
+            .ToList();
+
+        return new SimulationSnapshot(
+            Building.Floors,
+            CurrentTick,
+            elevators,
+            passengers,
+            Building.Waiting.Select(passenger => passenger.Id).ToList(),
+            _pending.Select(passenger => passenger.Id).ToList(),
+            hallCalls);
+    }
+
+    public static Simulation Restore(SimulationSnapshot snapshot, IDispatchStrategy? strategy = null)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        var elevators = snapshot.Elevators
+            .Select(source =>
+            {
+                var elevator = new Elevator(source.Id, source.CurrentFloor, source.Capacity);
+
+                foreach (var floor in source.CabinCalls)
+                {
+                    elevator.Request(floor);
+                }
+
+                elevator.RestoreState(
+                    Enum.Parse<ElevatorState>(source.State),
+                    Enum.Parse<Direction>(source.Direction),
+                    source.DoorsTicksLeft,
+                    source.Distance);
+
+                return elevator;
+            })
+            .ToList();
+
+        var building = new Building(snapshot.Floors, elevators);
+
+        foreach (var call in snapshot.HallCalls)
+        {
+            building.RestoreHallCall(new HallCall(call.Floor, Enum.Parse<Direction>(call.Direction), call.CreatedAtTick));
+        }
+
+        var byId = new Dictionary<int, Passenger>();
+
+        foreach (var source in snapshot.Passengers)
+        {
+            var passenger = new Passenger(source.Id, source.From, source.To, source.ArrivedAtTick);
+
+            if (source.BoardedAtTick is int boarded)
+            {
+                passenger.Board(boarded);
+            }
+
+            if (source.DeliveredAtTick is int delivered)
+            {
+                passenger.Deliver(delivered);
+            }
+
+            if (source.RefusedAtTick is int refused)
+            {
+                passenger.Refuse(refused);
+            }
+
+            byId[passenger.Id] = passenger;
+            building.RestorePassenger(passenger, snapshot.WaitingIds.Contains(passenger.Id));
+        }
+
+        foreach (var source in snapshot.Elevators)
+        {
+            var elevator = building.GetElevator(source.Id);
+
+            foreach (var id in source.PassengerIds)
+            {
+                elevator.AttachPassenger(byId[id]);
+            }
+        }
+
+        var simulation = new Simulation(building, strategy)
+        {
+            CurrentTick = snapshot.CurrentTick
+        };
+
+        foreach (var id in snapshot.PendingIds)
+        {
+            simulation._pending.Add(byId[id]);
+        }
+
+        return simulation;
     }
 
     private bool IsIdle =>

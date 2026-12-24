@@ -1,5 +1,6 @@
 using ElevatorSim.Core;
 using ElevatorSim.Core.Dispatching;
+using ElevatorSim.Core.Storage;
 
 var scenario = new Scenario(
     floors: 10,
@@ -23,3 +24,12 @@ foreach (var (name, report) in results)
     var distance = report.DistanceByElevator.Values.Sum();
     Console.WriteLine($"{name,-20}{report.Delivered,12}{report.Refused,9}{report.AverageWait,9:0.00}{report.MaxWait,10}{distance,8}");
 }
+
+var saved = scenario.CreateSimulation(new ScanStrategy());
+saved.Run(15);
+var file = "simulation.json";
+File.WriteAllText(file, SimulationSnapshotJson.Save(saved.Capture()));
+
+var restored = Simulation.Restore(SimulationSnapshotJson.Load(File.ReadAllText(file)));
+Console.WriteLine();
+Console.WriteLine($"Состояние сохранено в {file} и восстановлено на тике {restored.CurrentTick}");
