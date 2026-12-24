@@ -7,6 +7,7 @@ public sealed class Building
     private readonly List<Elevator> _elevators;
     private readonly List<HallCall> _hallCalls = new();
     private readonly List<Passenger> _waiting = new();
+    private readonly List<Passenger> _passengers = new();
 
     public Building(int floors, IEnumerable<Elevator> elevators)
     {
@@ -33,6 +34,8 @@ public sealed class Building
 
     public IReadOnlyList<Passenger> Waiting => _waiting;
 
+    public IReadOnlyList<Passenger> Passengers => _passengers;
+
     public void AddHallCall(int floor, Direction direction, int tick)
     {
         if (floor < 1 || floor > Floors)
@@ -43,6 +46,11 @@ public sealed class Building
         if (direction == Direction.None)
         {
             throw new SimulationException("Направление вызова должно быть вверх или вниз.");
+        }
+
+        if (_hallCalls.Any(call => call.Floor == floor && call.Direction == direction))
+        {
+            return;
         }
 
         _hallCalls.Add(new HallCall(floor, direction, tick));
@@ -58,6 +66,7 @@ public sealed class Building
         }
 
         _waiting.Add(passenger);
+        _passengers.Add(passenger);
         AddHallCall(passenger.From, passenger.TravelDirection, tick);
     }
 

@@ -1,20 +1,25 @@
-﻿using ElevatorSim.Core.Domain;
+using ElevatorSim.Core;
+using ElevatorSim.Core.Dispatching;
 
-var building = new Building(
+var scenario = new Scenario(
     floors: 10,
-    elevators:
-    [
-        new Elevator(id: 1, initialFloor: 1, capacity: 4),
-        new Elevator(id: 2, initialFloor: 5, capacity: 4)
-    ]);
+    capacity: 4,
+    elevators: 2,
+    passengers: Enumerable
+        .Range(0, 20)
+        .Select(index => new ScenarioPassenger(index + 1, From: 2 + index % 5, To: 8 + index % 3, ArrivedAtTick: index)));
 
-Console.WriteLine("Симулятор лифтов");
-Console.WriteLine($"Этажей: {building.Floors}, лифтов: {building.Elevators.Count}");
+var results = ScenarioComparison.Run(
+    scenario,
+    ("ближайший свободный", new NearestIdleStrategy()),
+    ("SCAN", new ScanStrategy()));
 
-foreach (var elevator in building.Elevators)
+Console.WriteLine("Сценарий «утренний час пик»: 20 пассажиров, 10 этажей, 2 лифта");
+Console.WriteLine();
+Console.WriteLine($"{"Стратегия",-20}{"Доставлено",12}{"Отказов",9}{"Среднее",9}{"Максимум",10}{"Пробег",8}");
+
+foreach (var (name, report) in results)
 {
-    Console.WriteLine(
-        $"  лифт {elevator.Id}: этаж {elevator.CurrentFloor}, " +
-        $"пассажиров {elevator.PassengerCount}/{elevator.Capacity}, состояние {elevator.State}");
+    var distance = report.DistanceByElevator.Values.Sum();
+    Console.WriteLine($"{name,-20}{report.Delivered,12}{report.Refused,9}{report.AverageWait,9:0.00}{report.MaxWait,10}{distance,8}");
 }
-

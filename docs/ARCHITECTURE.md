@@ -79,11 +79,12 @@ classDiagram
         +Choose(elevators, call) Elevator
     }
 
-    class SimulationStatistics {
+    class SimulationReport {
         +double AverageWait
         +int MaxWait
         +int Delivered
         +int Refused
+        +int LastTick
         +DistanceByElevator()
     }
 
@@ -105,7 +106,7 @@ classDiagram
 
     Simulation --> Building
     Simulation --> IDispatchStrategy
-    Simulation --> SimulationStatistics
+    Simulation --> SimulationReport
     Building --> Elevator
     Building --> HallCall
     Elevator --> ElevatorState
@@ -191,7 +192,7 @@ stateDiagram-v2
 | US-03 | `Elevator.Capacity`, посадка и высадка |
 | US-04 | `NearestIdleStrategy` |
 | US-05 | `ScanStrategy` |
-| US-06 | `Simulation.Run`, `SimulationStatistics` |
+| US-06 | `Scenario`, `Simulation.RunUntilIdle`, `SimulationReport` |
 | US-07 | `ElevatorState.Maintenance`, переназначение вызовов |
 | US-08 | отдельный класс сохранения в `Core`, файл — в `App` |
 
