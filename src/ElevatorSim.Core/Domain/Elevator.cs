@@ -73,6 +73,20 @@ public sealed class Elevator
 
     public void ExitMaintenance() => State = ElevatorState.Idle;
 
+    public void RestoreState(ElevatorState state, Direction direction, int doorsTicksLeft, int distance)
+    {
+        State = state;
+        Direction = direction;
+        DoorsTicksLeft = doorsTicksLeft;
+        Distance = distance;
+    }
+
+    public void AttachPassenger(Passenger passenger)
+    {
+        ArgumentNullException.ThrowIfNull(passenger);
+        _passengers.Add(passenger);
+    }
+
     public IReadOnlyList<int> TakeCabinCalls()
     {
         var calls = _cabinCalls.ToList();

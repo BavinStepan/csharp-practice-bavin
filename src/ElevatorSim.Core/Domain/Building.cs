@@ -121,4 +121,22 @@ public sealed class Building
     }
 
     public void ExitMaintenance(int elevatorId) => GetElevator(elevatorId).ExitMaintenance();
+
+    public void RestorePassenger(Passenger passenger, bool waiting)
+    {
+        ArgumentNullException.ThrowIfNull(passenger);
+
+        _passengers.Add(passenger);
+
+        if (waiting)
+        {
+            _waiting.Add(passenger);
+        }
+    }
+
+    public void RestoreHallCall(HallCall call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        _hallCalls.Add(call);
+    }
 }
