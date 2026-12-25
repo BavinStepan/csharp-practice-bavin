@@ -141,7 +141,8 @@ dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-target
 
 ## История разработки
 
-Работа велась по GitHub-workflow: `main` -> ветка -> PR -> merge commit. Всего 16 PR.
+Работа велась по GitHub-workflow: `main` -> ветка -> PR -> merge commit.
+Всего 19 PR: [список pull request](https://github.com/BavinStepan/csharp-practice-bavin/pulls?q=is%3Apr).
 
 | Этап | Pull request |
 | --- | --- |
@@ -156,6 +157,9 @@ dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-target
 | Сервисный режим | #14 |
 | Сохранение состояния в JSON | #15 |
 | Отметки в плане и code freeze | #12, #16 |
+| README проекта | #17 |
+| Метки историй и Theory в тестах | #18 |
+| Ссылки на файлы классов в README | #19 |
 
 ## Об использовании ИИ
 
