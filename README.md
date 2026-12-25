@@ -70,18 +70,18 @@ csharp-practice-bavin/
 
 ## Основные классы
 
-| Класс | Ответственность |
-| --- | --- |
-| `Simulation` | один тик мира, прогон сценария, отчёт, сохранение и восстановление |
-| `Building` | дом: этажи, машины, очередь вызовов, ожидающие пассажиры |
-| `Elevator` | кабина: движение, двери, посадка и высадка, лимит мест |
-| `Passenger` | пассажир и его тайминги: прибытие, посадка, высадка, отказ |
-| `HallCall` | вызов с этажа: этаж, направление, тик создания |
-| `NearestIdleStrategy` | выбор ближайшей свободной машины, ничья по номеру |
-| `ScanStrategy` | отдаёт вызов машине, которая уже едет в ту сторону |
-| `Scenario` | нагрузка: кто, откуда, куда и на каком тике появляется |
-| `SimulationReport` | доставлено, отказы, среднее и максимальное ожидание, пробег |
-| `SimulationSnapshotJson` | сериализация состояния в JSON |
+| Класс | Ответственность | Файл |
+| --- | --- | --- |
+| `Simulation` | один тик мира, прогон сценария, отчёт, сохранение и восстановление | [Simulation.cs](src/ElevatorSim.Core/Simulation.cs) |
+| `Building` | дом: этажи, машины, очередь вызовов, ожидающие пассажиры | [Building.cs](src/ElevatorSim.Core/Domain/Building.cs) |
+| `Elevator` | кабина: движение, двери, посадка и высадка, лимит мест | [Elevator.cs](src/ElevatorSim.Core/Domain/Elevator.cs) |
+| `Passenger` | пассажир и его тайминги: прибытие, посадка, высадка, отказ | [Passenger.cs](src/ElevatorSim.Core/Domain/Passenger.cs) |
+| `HallCall` | вызов с этажа: этаж, направление, тик создания | [HallCall.cs](src/ElevatorSim.Core/Domain/HallCall.cs) |
+| `NearestIdleStrategy` | выбор ближайшей свободной машины, ничья по номеру | [NearestIdleStrategy.cs](src/ElevatorSim.Core/Dispatching/NearestIdleStrategy.cs) |
+| `ScanStrategy` | отдаёт вызов машине, которая уже едет в ту сторону | [ScanStrategy.cs](src/ElevatorSim.Core/Dispatching/ScanStrategy.cs) |
+| `Scenario` | нагрузка: кто, откуда, куда и на каком тике появляется | [Scenario.cs](src/ElevatorSim.Core/Scenario.cs) |
+| `SimulationReport` | доставлено, отказы, среднее и максимальное ожидание, пробег | [SimulationReport.cs](src/ElevatorSim.Core/SimulationReport.cs) |
+| `SimulationSnapshotJson` | сериализация состояния в JSON | [SimulationSnapshotJson.cs](src/ElevatorSim.Core/Storage/SimulationSnapshotJson.cs) |
 
 ## Быстрый старт
 
@@ -141,7 +141,8 @@ dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-target
 
 ## История разработки
 
-Работа велась по GitHub-workflow: `main` -> ветка -> PR -> merge commit. Всего 16 PR.
+Работа велась по GitHub-workflow: `main` -> ветка -> PR -> merge commit.
+Всего 19 PR: [список pull request](https://github.com/BavinStepan/csharp-practice-bavin/pulls?q=is%3Apr).
 
 | Этап | Pull request |
 | --- | --- |
@@ -156,6 +157,9 @@ dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-target
 | Сервисный режим | #14 |
 | Сохранение состояния в JSON | #15 |
 | Отметки в плане и code freeze | #12, #16 |
+| README проекта | #17 |
+| Метки историй и Theory в тестах | #18 |
+| Ссылки на файлы классов в README | #19 |
 
 ## Об использовании ИИ
 
